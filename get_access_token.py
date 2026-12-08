@@ -1,4 +1,5 @@
 import requests
+
 import util
 
 # このモジュール用のロガーを取得します。
@@ -13,8 +14,7 @@ def run() -> str:
         str: Access token
     """
 
-    url = ('https://login.microsoftonline.com'
-           f'/{util.TENANT_ID}/oauth2/v2.0/token')
+    url = f'https://login.microsoftonline.com/{util.TENANT_ID}/oauth2/v2.0/token'
     headers = {
         'Content-Type': 'application/x-www-form-urlencoded',
     }
@@ -24,7 +24,9 @@ def run() -> str:
         'client_secret': util.CLIENT_SECRET,
         'grant_type': 'client_credentials',
     }
-    res = requests.post(url, headers=headers, data=payload)
+    res = requests.post(
+        url, headers=headers, data=payload, timeout=util.REQUEST_TIMEOUT_SECONDS
+    )
     if res.status_code != 200:
         logger.error('アクセストークンの取得がうまくいかんかった。')
         logger.error(res.status_code)
@@ -36,4 +38,5 @@ def run() -> str:
 
 
 if __name__ == '__main__':
-    logger.debug(run())
+    # NOTE: アクセストークンそのものはログに出しません。
+    logger.debug(f'アクセストークンの長さ: {len(run())}')
